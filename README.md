@@ -89,11 +89,12 @@ game/src/version-compare.js  version X vs Y, changed orders
 game/src/log-io.js         duel log JSON export / import / verify
 game/src/app.js            screen rendering and transport controls
 game/src/style.css         dark arena theme
-screenshots/               1-arena, 2-replay, 3-leaderboard, 4-versions,
-                           shipped as <name>.jpg.b64 base64 text; main.ts
-                           decodes them back to byte-identical .jpg files
-                           in the output (restore one by hand with
-                           `base64 -d 1-arena.jpg.b64 > 1-arena.jpg`)
+assets/                    screenshots 1-arena, 2-replay, 3-leaderboard,
+                           4-versions, shipped as single-line
+                           <name>.jpg.b64 base64 text; main.ts decodes
+                           them to byte-identical .jpg files in the
+                           output screenshots/ (restore one by hand with
+                           `base64 -d assets/1-arena.jpg.b64 > 1-arena.jpg`)
 tests/run-tests.mjs        automated self-tests (node tests/run-tests.mjs)
 main.ts                    entry program: copies game/ + screenshots/ to
                            /output and writes dossier.json (vendored library)

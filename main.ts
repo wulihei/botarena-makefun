@@ -1,10 +1,11 @@
 // main.ts — BotArena entry program (Node 22, standard library only).
 // Copies game/ beside this file into /output, restores screenshots/ there,
 // and writes /output/dossier.json with the vendored make.fun game library,
-// unchanged. Screenshots ship in the repository as base64 text
-// (screenshots/<name>.jpg.b64) so the entry stays text-only; each .b64 file
-// is decoded back to the byte-identical .jpg here. A plain .jpg sitting
-// beside them (local checkout) is copied as-is when no .b64 twin exists.
+// unchanged. Screenshots ship in the repository as single-line base64 text
+// (assets/<name>.jpg.b64) so the entry stays text-only; each .b64 file
+// is decoded back to the byte-identical .jpg in the output screenshots/.
+// Without assets/ (a local checkout), plain .jpg files in screenshots/
+// are copied as-is.
 // Outside the grader container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -19,14 +20,18 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
+const assetsDir = join(here, 'assets');
 const shotsDir = join(here, 'screenshots');
-if (existsSync(shotsDir)) {
-  const names = readdirSync(shotsDir).sort();
-  for (const name of names) {
+if (existsSync(assetsDir)) {
+  for (const name of readdirSync(assetsDir).sort()) {
     if (name.endsWith('.jpg.b64')) {
-      const b64 = readFileSync(join(shotsDir, name), 'utf8');
+      const b64 = readFileSync(join(assetsDir, name), 'utf8');
       writeFileSync(join(out, 'screenshots', name.slice(0, -'.b64'.length)), Buffer.from(b64, 'base64'));
-    } else if (name.endsWith('.jpg') && !names.includes(name + '.b64')) {
+    }
+  }
+} else if (existsSync(shotsDir)) {
+  for (const name of readdirSync(shotsDir).sort()) {
+    if (name.endsWith('.jpg')) {
       cpSync(join(shotsDir, name), join(out, 'screenshots', name));
     }
   }
